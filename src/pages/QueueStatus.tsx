@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
 import { Users, Ticket, RefreshCw, Clock } from "lucide-react";
 import PublicLayout from "@/components/PublicLayout";
 import { queueService } from "@/services/queueService";
@@ -103,10 +102,8 @@ const QueueStatus = () => {
           </div>
         ) : queue ? (
           <div className="space-y-4">
-            <motion.div
+            <div
               key={queue.currentToken}
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
               className="bg-card border rounded-xl p-8 text-center shadow-card"
             >
               <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground mb-2">
@@ -116,7 +113,7 @@ const QueueStatus = () => {
               <p className="text-7xl md:text-8xl font-extrabold text-primary animate-pulse-soft">
                 {queue.currentToken}
               </p>
-            </motion.div>
+            </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-card border rounded-xl p-6 text-center shadow-card">
