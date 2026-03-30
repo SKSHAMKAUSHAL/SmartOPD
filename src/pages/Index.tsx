@@ -101,6 +101,8 @@ const Index = () => {
               <img 
                 src="/image.png" 
                 alt="Doctor dashboard overview" 
+                loading="lazy"
+                decoding="async"
                 className="w-full rounded-2xl shadow-2xl border bg-background hover:scale-[1.02] transition-transform duration-500"
                 onError={(e) => {
                   const target = e.target as HTMLImageElement;
@@ -195,6 +197,8 @@ const Index = () => {
               <img 
                 src="/image2.png" 
                 alt="Patient tracking queue on mobile" 
+                loading="lazy"
+                decoding="async"
                 className="w-full rounded-2xl shadow-2xl border bg-background hover:scale-[1.02] transition-transform duration-500"
                 onError={(e) => {
                   const target = e.target as HTMLImageElement;
