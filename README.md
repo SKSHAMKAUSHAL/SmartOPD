@@ -1,4 +1,4 @@
-   # SmartOPD — Digital OPD Queue Management
+   # SmartOPD — Digital Out Pateint Department Queue Management
 
    SmartOPD is a modern, browser-based system to manage outpatient department (OPD) queues. Patients can register remotely, receive a token, and track their queue position in real time. Hospital staff and doctors get an admin interface to monitor queues, call the next patient, manage statuses, and view audit logs.
 
