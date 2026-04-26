@@ -12,8 +12,8 @@ const PublicLayout = ({ children }: PublicLayoutProps) => {
 
   const navLinks = [
     { path: "/", label: "Home", icon: Home },
-    { path: "/register", label: "Register", icon: UserPlus },
     { path: "/queue", label: "Queue Status", icon: BarChart3 },
+    { path: "/register", label: "Register", icon: UserPlus },
     { path: "/admin/login", label: "Admin", icon: ShieldCheck },
   ];
 
@@ -29,11 +29,14 @@ const PublicLayout = ({ children }: PublicLayoutProps) => {
             <span className="text-foreground tracking-tight">SmartOPD</span>
           </Link>
           <nav className="flex items-center gap-6 text-sm font-medium">
-            <Link to="/register" className="text-muted-foreground hover:text-primary transition-colors">
-              Register
+            <Link to="/" className="text-muted-foreground hover:text-primary transition-colors">
+              Home
             </Link>
             <Link to="/queue" className="text-muted-foreground hover:text-primary transition-colors">
-              Live Queue
+              Queue Status
+            </Link>
+            <Link to="/register" className="text-muted-foreground hover:text-primary transition-colors">
+              Register
             </Link>
             <Button asChild variant="default" size="sm" className="ml-2 gap-2 shadow-lg shadow-primary/20">
               <Link to="/admin/login">

@@ -116,5 +116,36 @@ export const queueService = {
     }
 
     return { newToken: 0 };
+  },
+
+  async searchToken(tokenNumber: number) {
+    // Search queue_tokens for the token number (active tokens only, i.e., not completed)
+    const { data: tokenData, error: tokenError } = await supabase
+      .from("queue_tokens")
+      .select("doctor_id")
+      .eq("token_number", tokenNumber)
+      .neq("status", "completed")
+      .limit(1)
+      .maybeSingle();
+
+    if (tokenError || !tokenData) {
+      return null;
+    }
+
+    // Get the doctor's department
+    const { data: doctorData, error: doctorError } = await supabase
+      .from("doctors")
+      .select("department_id")
+      .eq("id", tokenData.doctor_id)
+      .single();
+
+    if (doctorError || !doctorData) {
+      return null;
+    }
+
+    return {
+      doctorId: tokenData.doctor_id,
+      departmentId: doctorData.department_id,
+    };
   }
 };
