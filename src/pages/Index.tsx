@@ -29,12 +29,24 @@ const Index = () => {
   return (
     <PublicLayout>
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-background">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-background to-background -z-10" />
+      <section className="relative overflow-hidden min-h-[90vh] flex items-center flex-col justify-center">
+        {/* Background Image Setup */}
+        <div 
+          className="absolute inset-0 -z-20"
+          style={{
+            backgroundImage: 'url("/imag1.png")',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat'
+          }}
+        />
+        {/* Gradient overlays to make text pop while keeping image visible */}
+        <div className="absolute inset-0 bg-background/60 backdrop-blur-[2px] -z-10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent -z-10" />
         
-        <div className="container py-24 md:py-36 max-w-6xl mx-auto px-4 relative">
+        <div className="container py-20 max-w-6xl mx-auto px-4 relative z-10">
           <div className="text-center space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-1000 max-w-4xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-semibold mb-4 border border-primary/20 shadow-sm">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-background/80 backdrop-blur-md text-primary text-sm font-semibold mb-4 border border-primary/20 shadow-sm">
               <Zap className="w-4 h-4" /> 
               Next-Gen Clinic Management
             </div>

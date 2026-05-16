@@ -1,23 +1,40 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Activity, Loader2 } from "lucide-react";
+import { Activity, Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authService } from "@/services/authService";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const AdminLogin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     setLoading(true);
-    await authService.login(email, password);
+    
+    const result = await authService.login(email, password);
+    
+    if (result.success && result.user) {
+      if (result.user.role === "SUPER_ADMIN" || result.user.role === "ADMIN" as any) {
+        navigate("/admin/dashboard");
+      } else if (result.user.role === "DOCTOR") {
+        navigate("/doctor/dashboard");
+      } else {
+        // Receptionist
+        navigate("/admin/register");
+      }
+    } else {
+      setError(result.error || "Login failed. Please try again.");
+    }
+    
     setLoading(false);
-    navigate("/admin/dashboard");
   };
 
   return (
@@ -31,6 +48,12 @@ const AdminLogin = () => {
           <p className="text-muted-foreground text-sm mt-1">Sign in to manage the queue</p>
         </div>
         <form onSubmit={handleSubmit} className="bg-card p-6 rounded-xl border shadow-card space-y-4">
+          {error && (
+            <Alert variant="destructive" className="bg-red-50 border-red-200">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input
@@ -38,7 +61,10 @@ const AdminLogin = () => {
               type="email"
               placeholder="admin@hospital.com"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setError(null);
+              }}
               required
             />
           </div>
@@ -49,7 +75,10 @@ const AdminLogin = () => {
               type="password"
               placeholder="••••••••"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setError(null);
+              }}
               required
             />
           </div>

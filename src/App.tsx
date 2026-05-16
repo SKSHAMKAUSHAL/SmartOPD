@@ -35,35 +35,39 @@ const App = () => (
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route
               path="/admin/dashboard"
-              element={<AuthGuard><AdminDashboard /></AuthGuard>}
+              element={<AuthGuard allowedRoles={["SUPER_ADMIN"]}><AdminDashboard /></AuthGuard>}
             />
             <Route
               path="/admin/patients"
-              element={<AuthGuard><AdminPatients /></AuthGuard>}
+              element={<AuthGuard allowedRoles={["SUPER_ADMIN"]}><AdminPatients /></AuthGuard>}
             />
             <Route
               path="/admin/doctors"
-              element={<AuthGuard><AdminDoctors /></AuthGuard>}
+              element={<AuthGuard allowedRoles={["SUPER_ADMIN"]}><AdminDoctors /></AuthGuard>}
             />
             <Route
               path="/admin/audit-logs"
-              element={<AuthGuard><AdminAuditLogs /></AuthGuard>}
+              element={<AuthGuard allowedRoles={["SUPER_ADMIN"]}><AdminAuditLogs /></AuthGuard>}
+            />
+            <Route
+              path="/doctor/dashboard"
+              element={<AuthGuard allowedRoles={["DOCTOR"]}><DoctorMyQueue /></AuthGuard>}
             />
             <Route
               path="/admin/my-queue"
-              element={<AuthGuard><DoctorMyQueue /></AuthGuard>}
+              element={<AuthGuard allowedRoles={["DOCTOR", "SUPER_ADMIN"]}><DoctorMyQueue /></AuthGuard>}
             />
             <Route
               path="/admin/queue-monitor"
-              element={<AuthGuard><QueueMonitor /></AuthGuard>}
+              element={<AuthGuard allowedRoles={["RECEPTIONIST", "SUPER_ADMIN"]}><QueueMonitor /></AuthGuard>}
             />
             <Route
               path="/admin/register"
-              element={<AuthGuard><AdminRegister /></AuthGuard>}
+              element={<AuthGuard allowedRoles={["RECEPTIONIST", "SUPER_ADMIN"]}><AdminRegister /></AuthGuard>}
             />
             <Route
               path="/admin/user-register"
-              element={<AuthGuard><AdminUserRegister /></AuthGuard>}
+              element={<AuthGuard allowedRoles={["SUPER_ADMIN"]}><AdminUserRegister /></AuthGuard>}
             />
             <Route path="*" element={<NotFound />} />
           </Routes>

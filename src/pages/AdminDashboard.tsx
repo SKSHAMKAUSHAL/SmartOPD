@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Ticket, Users, ArrowRight, Loader2, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AdminLayout from "@/components/AdminLayout";
+import { authService } from "@/services/authService";
 import { queueService } from "@/services/queueService";
 import { departmentService } from "@/services/departmentService";
 import { QueueState, Department, Doctor, QueueEntry } from "@/types";
@@ -34,6 +35,7 @@ const AdminDashboard = () => {
   const [selectedDept, setSelectedDept] = useState("");
   const [selectedDoc, setSelectedDoc] = useState("");
   const { toast } = useToast();
+  const userRole = authService.getRole();
 
   useEffect(() => {
     departmentService.getDepartments().then((depts) => {
@@ -154,14 +156,16 @@ const AdminDashboard = () => {
               </div>
             </div>
 
-            <button 
-              onClick={handleCallNext} 
-              disabled={calling}
-              className="flex items-center gap-2 bg-primary text-white px-6 py-3 rounded-lg font-medium hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-            >
-              {calling ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowRight className="w-5 h-5" />}
-              {calling ? "Calling..." : "Call Next Patient"}
-            </button>
+            {(userRole === "SUPER_ADMIN" || userRole === "DOCTOR") && (
+              <button 
+                onClick={handleCallNext} 
+                disabled={calling}
+                className="flex items-center gap-2 bg-primary text-white px-6 py-3 rounded-lg font-medium hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              >
+                {calling ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowRight className="w-5 h-5" />}
+                {calling ? "Calling..." : "Call Next Patient"}
+              </button>
+            )}
 
             {/* Queue table */}
             {entries.length > 0 && (

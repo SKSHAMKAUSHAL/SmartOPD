@@ -23,8 +23,7 @@ const NAV_BY_ROLE: Record<UserRole, NavItem[]> = {
     { title: "Audit Logs", url: "/admin/audit-logs", icon: FileText },
   ],
   DOCTOR: [
-    { title: "Dashboard", url: "/admin/dashboard", icon: LayoutDashboard },
-    { title: "My Queue", url: "/admin/my-queue", icon: ClipboardList },
+    { title: "My Queue", url: "/doctor/dashboard", icon: ClipboardList },
   ],
   RECEPTIONIST: [
     { title: "Register Patient", url: "/admin/register", icon: UserPlus },
@@ -100,7 +99,7 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
       <div className="flex-1 flex flex-col">
         <header className="h-16 border-b bg-card/80 backdrop-blur-sm flex items-center px-6">
           <h1 className="text-lg font-semibold text-foreground">
-            {navItems.find((i) => i.url === location.pathname)?.title ?? "Admin"}
+            {navItems.find((i) => i.url === location.pathname)?.title ?? "Portal Dashboard"}
           </h1>
         </header>
         <main className="flex-1 p-6">{children}</main>

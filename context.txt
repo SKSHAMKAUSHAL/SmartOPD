@@ -1,0 +1,187 @@
+# SmartOPD - Complete Project Context for B.Tech Capstone Report
+
+## 1. Project Title
+SmartOPD: Next-Generation Digital Queue and Outpatient Department (OPD) Management System.
+
+## 2. Project Overview
+- **What the project does**: SmartOPD is a digital healthcare management platform designed to streamline outpatient department operations. It digitizes the patient queuing system, provides real-time token tracking, and offers dedicated dashboards for different hospital roles (Doctors, Receptionists, and Admins).
+- **Main purpose**: To eliminate physical wait lines in hospitals, prevent crowding, and streamline the administrative workflow of managing patient appointments and walk-ins.
+- **Real-world problem solved**: Traditional hospitals suffer from unorganized OPDs where patients wait hours without knowing when their turn will come. This leads to crowded waiting rooms, frustration, and cross-infection risks. SmartOPD solves this by providing live digital tokens and estimated wait times, allowing patients to arrive exactly when the doctor is ready.
+
+## 3. Project Objective
+- **Why this project was built**: To modernize healthcare facilities by introducing transparency, reducing patient wait times, and making doctor and staff administration seamless.
+- **Target users**: 
+  1. Patients (Walk-ins and Appointees)
+  2. Doctors
+  3. Hospital Receptionists / Front Desk Staff
+  4. Hospital Administrators (Super Admins)
+
+## 4. Features
+- **Patient Functionalities**:
+  - Online self-registration.
+  - Live queue monitoring via unique tokens (Zero physical waiting).
+  - Accurate estimated wait time calculation.
+- **Doctor Functionalities**:
+  - Dedicated "My Queue" Dashboard.
+  - View waiting patients specifically assigned to their department/room.
+  - "Call Next Patient" module with one-click queue progression.
+- **Receptionist Functionalities**:
+  - Register incoming patients manually.
+  - Monitor global hospital queues for different doctors.
+- **Admin Functionalities (Super Admin)**:
+  - Global overview of all departments, doctors, and patient queues.
+  - Create and manage Doctors and Receptionists.
+  - View system Audit Logs for security and activity tracking.
+  - Impersonate or oversee specific doctor queues.
+
+## 5. Tech Stack
+- **Frontend**: React.js, TypeScript, Vite (Build Tool).
+- **UI/UX & Styling**: Tailwind CSS, shadcn/ui components, Lucide React (Icons).
+- **State Management**: React Query (@tanstack/react-query) for async state & caching, React Hooks.
+- **Backend & Database**: Supabase (PostgreSQL Database as a Service).
+- **Authentication**: Supabase Auth (JWT based), Role-Based Access Control (RBAC).
+- **APIs**: Supabase Client SDK (directly interfaces with PostgreSQL securely via REST/PostgREST).
+- **Deployment**: Configured for Vercel (indicated by `vercel.json`).
+
+## 6. Complete Folder Structure
+- `public/`: Static assets (images, robots.txt, icons).
+- `src/`: Main source code directory.
+  - `components/`: Reusable UI elements (Buttons, Layouts, AuthGuard for route protection).
+    - `ui/`: shadcn/ui components (radix-ui based accessible components).
+  - `hooks/`: Custom React hooks (e.g., `use-toast` for notifications).
+  - `lib/`: Configuration files (Supabase client setup, utility functions, logging).
+  - `pages/`: Page-level components corresponding to application routes (AdminDashboard, Index, DoctorMyQueue, etc.).
+  - `services/`: Business logic abstraction interacting with Supabase (authService, queueService, etc.).
+  - `types/`: TypeScript definitions for database models and system states ensuring type-safety.
+- `database/`: SQL scripts for setting up PostgreSQL schema, Row-Level Security (RLS), and testing dummy data.
+
+## 7. Frontend Explanation
+- **Pages**: Separated by concern (`Index.tsx` for landing, `AdminDashboard.tsx`, `DoctorMyQueue.tsx` for role-specific interfaces).
+- **Components**: Utilizes a highly modular architecture. `AdminLayout.tsx` handles the dynamic rendering of sidebars based on user roles.
+- **UI flow**: Single Page Application (SPA). React Router DOM controls navigation without page reloads.
+- **Styling**: Tailwind CSS for utility-first styling. Features custom gradients, backdrop blur, and modern glass-morphism effects.
+- **State Management**: Minimal global state. Most data fetching (like fetching queue status) is handled via real-time hooks or React Query, reducing the complexity of Redux.
+
+## 8. Backend Explanation (BaaS Architecture)
+- **Server setup**: Using Supabase as a Backend-as-a-Service, eliminating the need for a traditional Node.js/Express server.
+- **Data Access Layer**: In `src/services/`, specific handler classes (`queueService.ts`, `departmentService.ts`) use the Supabase JS client to perform CRUD operations.
+- **Middleware**: Instead of traditional middleware, Route Guards (`AuthGuard.tsx`) handle client-side protection, and PostgreSQL Row-Level Security (RLS) handles database-level request validation.
+
+## 9. Database Design
+- **Tables**:
+  - `profiles`: Stores user metadata and RBAC roles (Admin, Doctor, Receptionist). Extends Supabase's `auth.users`.
+  - `departments`: List of hospital departments (Cardiology, Neurology, etc.).
+  - `doctors`: Doctor details, linked to `departments`.
+  - `queue_tokens`: The core operational table. Stores patient details, wait status (`waiting`, `in-progress`, `completed`), token numbers, and timestamps.
+  - `audit_logs`: Records critical system actions for security tracking.
+- **Relationships**:
+  - Doctors belong to Departments (1 to Many).
+  - Queue Tokens belong to Doctors (1 to Many).
+  - Profiles link 1:1 with Auth Users.
+
+## 10. Authentication System
+- **Flow**: User navigates to `/admin/login`. `authService.login()` calls `supabase.auth.signInWithPassword()`.
+- **RBAC**: On success, the user profile is fetched. The role (`SUPER_ADMIN`, `DOCTOR`, `RECEPTIONIST`) is stored in local storage and managed by `AuthGuard.tsx`.
+- **Security**: JWT (JSON Web Tokens) are inherently managed by Supabase, passing securely with every database request. 
+
+## 11. Machine Learning (Not Applicable)
+(This project does not heavily rely on ML. However, the estimated wait time calculation is a deterministic algorithm based on patient count and average consultation time).
+
+## 12. API Flow
+- **Request-response cycle**: Client (React) calls a service method -> Service method uses Supabase SDK -> SDK converts request to REST API -> PostgreSQL executes query honoring RLS -> Data returned to UI.
+- **Important Endpoints (Abstracted by Supabase)**:
+  - `GET /queue_tokens?doctor_id=eq.X` (Fetch queue via PostgREST).
+  - `PATCH /queue_tokens` (Update token state when calling next patient).
+
+## 13. Working Flow of Project
+1. **Patient Registration**: Patient clicks "Book Appointment", enters details. A token is generated and stored in `queue_tokens`.
+2. **Token tracking**: Patient is directed to a live tracker page showing estimated time and current number.
+3. **Staff Login**: Doctor logs into the portal and is routed to `<DoctorMyQueue />`.
+4. **Queue Progression**: Doctor sees the patient list. Clicks "Call Next Patient". The system marks the current token as "completed" and the next token as "in-progress".
+5. **Real-time Update**: Patient dashboards pull the updated status instantly. Admin dashboard reflects the changing queue metrics.
+
+## 14. Algorithms Used
+- **Queueing Algorithm (FIFO)**: First-In-First-Out logic governs the token sequence. SQL `ORDER BY created_at ASC` ensures fairness.
+- **Wait-Time Estimation Algorithm**: `Queue Service` calculates `Total Waiting Patients * Average Consultation Time (e.g., 10 mins)` to dynamically project Wait Times.
+
+## 15. Challenges Faced
+- **Role-Based Routing Isolation**: Ensuring a Doctor could not access Super Admin pages. Resolved by building a robust `AuthGuard` wrapper component capable of validating roles array.
+- **Data Synchronization**: Getting the client UI to stay perfectly in sync with the database. Addressed using polling intervals (`setInterval`) and React hook dependency optimizations.
+
+## 16. Security Features
+- **Authentication**: Secure JWT-based auth via Supabase.
+- **Protected Routes**: Frontend navigation is restricted via `<AuthGuard allowedRoles={[...]} />`.
+- **Row Level Security (RLS)**: PostgreSQL policies ensure that unauthorized API calls cannot fetch or tamper with sensitive hospital records.
+
+## 17. Deployment Details
+- **Frontend Hosting**: Designed for Vercel Serverless hosting (via `vercel.json` and Vite build).
+- **Backend Hosting**: Supabase Cloud handles the managed PostgreSQL instance, API gateway, and Auth.
+
+## 18. Future Scope
+- **Real-Time WebSockets**: Transitioning from polling to WebSockets for instant queue updates.
+- **SMS/WhatsApp Integration**: Sending automated notifications to patients when their turn is approaching (e.g., using Twilio).
+- **AI-Powered Diagnostics/Wait Times**: Using machine learning to predict exact wait times based on historical doctor performance.
+
+## 19. Conclusion
+SmartOPD successfully demonstrates the integration of modern web technologies to solve real-world healthcare administrative bottlenecks. It replaces physical queues with virtual tokens, greatly enhancing the patient experience while providing hospital staff with an organized, data-driven workflow.
+
+## 20. Important Code Snippets
+
+**1. Secure Role-Based Routing (AuthGuard.tsx)**
+```typescript
+const AuthGuard = ({ children, allowedRoles }: AuthGuardProps) => {
+  if (!authService.isAuthenticated()) return <Navigate to="/admin/login" replace />;
+  const userRole = authService.getRole();
+  
+  if (allowedRoles && !allowedRoles.includes(userRole)) {
+    if (userRole === "SUPER_ADMIN") return <Navigate to="/admin/dashboard" replace />;
+    if (userRole === "DOCTOR") return <Navigate to="/doctor/dashboard" replace />;
+    return <Navigate to="/admin/register" replace />;
+  }
+  return <>{children}</>;
+};
+```
+*Explanation: Validates JWT session first, then intercepts the component mounting if the user's role does not match the page's allowed roles.*
+
+**2. Queue Progression Logic (queueService.ts)**
+```typescript
+async callNextPatient(doctorId: string) {
+  // 1. Mark current in-progress as completed
+  await supabase.from("queue_tokens")
+    .update({ status: "completed" })
+    .eq("doctor_id", doctorId)
+    .eq("status", "in-progress");
+
+  // 2. Find next waiting patient and mark as in-progress
+  // Logic executed entirely on client SDK communicating to PostgreSQL.
+}
+```
+*Explanation: Ensures a transaction-like state progression keeping the queue structurally sound.*
+
+## 21. Screens/Pages Description
+- **Landing Page (Index.tsx)**: Modern Hero section outlining the platform's benefits with access to Patient portals.
+- **Admin Login (AdminLogin.tsx)**: Single entry point for all staff. Dynamically routes them based on backend-verified role.
+- **Admin Dashboard**: A global control center with dropdowns permitting the admin to oversee virtually any doctor's queue.
+- **Doctor Dashboard (DoctorMyQueue.tsx)**: Minimalist screen showing currently active token, waiting patients, and a tabular list of the specific doctor's queue.
+
+## 22. User Workflow
+1. Start at `Index.html`.
+2. Staff clicks 'Login' -> enters credentials.
+3. System verifies credentials -> receives Role (`DOCTOR`).
+4. System redirects dynamically -> `DoctorMyQueue`.
+5. Doctor manages operations -> Logs out.
+
+## 23. Architecture Explanation
+The architecture follows a strictly decoupled **Serverless Client-Server Model (BaaS)**. 
+The React frontend acts as a "Thick Client", storing minimal state and heavily relying on the Supabase Cloud. Supabase acts as the API Gateway, Auth Server, and Database all in one. The UI components issue declarative async calls to services, which in turn query Supabase.
+
+## 24. Data Flow Diagram Explanation
+1. User Input (UI) -> Action triggered (React Component).
+2. Component triggers Service (e.g., `queueService.callNextPatient`).
+3. Service calls Supabase SDK via REST POST/PATCH.
+4. Database Auth checks RLS Policy.
+5. Record mutated in PostgreSQL.
+6. Return success status to Service -> Updates UI state.
+
+## 25. Any Additional Important Information
+The application heavily utilizes `shadcn/ui`, enabling rapid, accessible, and highly customizable UI component generation directly in the source code rather than relying entirely on heavy third-party UI libraries like Material UI. This makes the bundle size lighter.
